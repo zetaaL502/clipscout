@@ -7,9 +7,11 @@ import { usePlaying } from '../context/PlayingContext';
 interface Props {
   clip: Clip;
   onSelectionChange: () => void;
+  /** Bumps when parent applies bulk select/deselect so UI syncs from storage */
+  selectionRevision?: number;
 }
 
-export function ClipCard({ clip, onSelectionChange }: Props) {
+export function ClipCard({ clip, onSelectionChange, selectionRevision = 0 }: Props) {
   const [selected, setSelected] = useState(() => storage.isSelected(clip.id));
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
@@ -24,6 +26,10 @@ export function ClipCard({ clip, onSelectionChange }: Props) {
       setIsPlaying(false);
     }
   }, [playingId, clip.id, showVideo]);
+
+  useEffect(() => {
+    setSelected(storage.isSelected(clip.id));
+  }, [clip.id, selectionRevision]);
 
   function handleSelect(e: React.MouseEvent) {
     e.stopPropagation();

@@ -1,13 +1,14 @@
 import type { Clip, Segment } from './types';
 import { storage } from './storage';
 
-const PEXELS_PROXY = '/api/pexels-proxy';
+const PEXELS_PROXY = 'http://localhost:3001/api/pexels-proxy';
 
-export async function fetchPexelsClips(segment: Segment, page: number): Promise<Clip[]> {
+export async function fetchPexelsClips(segment: Segment, page: number, signal?: AbortSignal): Promise<Clip[]> {
   const res = await fetch(PEXELS_PROXY, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ keywords: segment.pexels_keywords, page }),
+    signal,
   });
 
   if (!res.ok) {
@@ -15,7 +16,7 @@ export async function fetchPexelsClips(segment: Segment, page: number): Promise<
     throw new Error(`Pexels proxy error: ${res.status} — ${errText}`);
   }
 
-  const data: Array<{ id: string; thumbnail_url: string; media_url: string }> = await res.json();
+  const data: Array<{ id: string | number; thumbnail_url: string; media_url: string }> = await res.json();
   return data.slice(0, 4).map((item) => ({
     id: `pexels-${item.id}-${page}`,
     segmentId: segment.id,
